@@ -13,6 +13,15 @@ enum UserRole {
     DRIVER
 }
 
+enum DeliveryStatus {
+    PENDING
+    ASSIGNED
+    PICKED_UP
+    IN_TRANSIT
+    DELIVERED
+    CANCELLED
+}
+
 model User {
 id String @id @default(uuid())
 email String @unique
@@ -21,4 +30,29 @@ name String
 role UserRole @default(DISPATCHER)
 createdAt DateTime @default(now())
 updatedAt DateTime @updatedAt
+createdDeliveries Delivery[]
 }
+
+model Delivery {
+id String @id @default(uuid())
+
+trackingNumber String @unique
+
+recipientName String
+recipientPhone String
+
+pickupAddress String
+deliveryAddress String
+
+packageDescription String?
+
+status DeliveryStatus @default(PENDING)
+
+createdById String
+createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+}
+
+
