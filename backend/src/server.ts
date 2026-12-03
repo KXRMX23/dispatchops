@@ -4,6 +4,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import dotenv from "dotenv";
 import { prisma } from "./lib/prisma.js";
+import authRoutes from "./routes/auth.routes.js";
+import userRoutes from "./routes/user.routes.js";
 
 dotenv.config();
 
@@ -15,6 +17,10 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
+
+//Auth routes
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 
 // Health check route
 app.get("/api/health", (_req, res) => {
