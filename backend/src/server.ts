@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { prisma } from "./lib/prisma.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import deliveryRoutes from "./routes/delivery.routes.js";
 
 dotenv.config();
 
@@ -21,6 +22,7 @@ app.use(morgan("dev"));
 //Auth routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/deliveries", deliveryRoutes);
 
 // Health check route
 app.get("/api/health", (_req, res) => {
