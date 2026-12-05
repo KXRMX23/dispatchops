@@ -6,3 +6,6 @@ dist/
 
 #Generated Prisma Client
 src/generated/prisma/
+
+#Local database files
+*.dump
