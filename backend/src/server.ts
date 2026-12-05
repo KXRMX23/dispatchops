@@ -2,13 +2,12 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-import dotenv from "dotenv";
+import "dotenv/config";
 import { prisma } from "./lib/prisma.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import deliveryRoutes from "./routes/delivery.routes.js";
-
-dotenv.config();
+import driverRoutes from "./routes/driver.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -23,6 +22,7 @@ app.use(morgan("dev"));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/deliveries", deliveryRoutes);
+app.use("/api/drivers", driverRoutes);
 
 // Health check route
 app.get("/api/health", (_req, res) => {
