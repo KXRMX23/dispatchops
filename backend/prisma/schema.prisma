@@ -1,63 +1,89 @@
 generator client {
-provider = "prisma-client"
-output = "../src/generated/prisma"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
-provider = "postgresql"
+  provider = "postgresql"
 }
 
 enum UserRole {
-    ADMIN
-    DISPATCHER
-    DRIVER
+  ADMIN
+  DISPATCHER
+  DRIVER
 }
 
 enum DeliveryStatus {
-    PENDING
-    ASSIGNED
-    PICKED_UP
-    IN_TRANSIT
-    DELIVERED
-    CANCELLED
+  PENDING
+  ASSIGNED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
 }
 
 model User {
-id String @id @default(uuid())
-email String @unique
-password String
-name String
-role UserRole @default(DISPATCHER)
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String
+  name     String
+  role     UserRole @default(DISPATCHER)
 
-isAvailable Boolean @default(true)
-isActive Boolean @default(true)
+  isAvailable Boolean @default(true)
+  isActive    Boolean @default(true)
 
-createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-createdDeliveries Delivery[]
+  // Deliveries created by this user
+  createdDeliveries Delivery[] @relation("CreatedDeliveries")
+
+  // Deliveries assigned to this user as a driver
+  driverDeliveries Delivery[] @relation("AssignedDeliveries")
+
+  // Driver profile
+  driverProfile Driver?
 }
 
 model Delivery {
-id String @id @default(uuid())
+  id String @id @default(uuid())
 
-trackingNumber String @unique
+  trackingNumber String @unique
 
-recipientName String
-recipientPhone String
+  recipientName  String
+  recipientPhone String
 
-pickupAddress String
-deliveryAddress String
+  pickupAddress   String
+  deliveryAddress String
 
-packageDescription String?
+  packageDescription String?
 
-status DeliveryStatus @default(PENDING)
+  status DeliveryStatus @default(PENDING)
 
-createdById String
-createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  // User who created the delivery
+  createdById String
+  createdBy   User   @relation("CreatedDeliveries", fields: [createdById], references: [id], onDelete: Restrict)
 
-createdAt DateTime @default(now())
-updatedAt DateTime @updatedAt
+  // Driver assigned to the delivery (optional)
+  assignedDriverId String?
+  assignedDriver   User?   @relation("AssignedDeliveries", fields: [assignedDriverId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
+model Driver {
+  id String @id @default(uuid())
 
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  phone         String @unique
+  licenseNumber String @unique
+
+  vehicleType   String?
+  vehicleNumber String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
