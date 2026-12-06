@@ -1,16 +1,15 @@
-import { Response } from "express";
-import type { AuthRequest } from "../middleware/auth.middleware.js";
+import { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 
 // Assign a delivery to an available driver
 export const assignDelivery = async (
-  req: AuthRequest,
+  req: Request,
   res: Response
 ) => {
   try {
     const { deliveryId, driverUserId } = req.body;
 
-    // Validate required fields
+
     if (
       typeof deliveryId !== "string" ||
       !deliveryId.trim() ||
@@ -23,7 +22,7 @@ export const assignDelivery = async (
       });
     }
 
-    // Check delivery
+
     const delivery = await prisma.delivery.findUnique({
       where: { id: deliveryId.trim() },
     });
@@ -49,7 +48,7 @@ export const assignDelivery = async (
       });
     }
 
-    // Check driver account and profile
+
     const driver = await prisma.user.findUnique({
       where: { id: driverUserId.trim() },
       include: {
@@ -78,7 +77,7 @@ export const assignDelivery = async (
       });
     }
 
-    // Atomically assign delivery and claim driver
+    
     const result = await prisma.$transaction(async (tx) => {
       const claimedDelivery = await tx.delivery.updateMany({
         where: {
@@ -160,7 +159,7 @@ export const assignDelivery = async (
 
 // Reassign an assigned delivery to another available driver
 export const reassignDelivery = async (
-  req: AuthRequest,
+  req: Request,
   res: Response
 ) => {
   try {
@@ -343,7 +342,7 @@ export const reassignDelivery = async (
 
 // Get all active dispatches
 export const getActiveDispatches = async (
-  req: AuthRequest,
+  req: Request,
   res: Response
 ): Promise<void> => {
   try {

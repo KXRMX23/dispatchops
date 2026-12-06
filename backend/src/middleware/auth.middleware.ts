@@ -1,48 +1,62 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-interface AuthRequest extends Request {
-user?: {
-userId: string;
-role: string;
-};
+type UserRole = "ADMIN" | "DISPATCHER" | "DRIVER";
+
+interface JwtPayload {
+  userId: string;
+  role: UserRole;
 }
 
 export const authenticate = (
-req: AuthRequest,
-res: Response,
-next: NextFunction
+  req: Request,
+  res: Response,
+  next: NextFunction
 ) => {
-try {
-const authHeader = req.headers.authorization;
+  try {
+    const authHeader = req.headers.authorization;
 
-if (!authHeader || !authHeader.startsWith("Bearer ")) {
-return res.status(401).json({
-success: false,
-message: "Authentication token required",
-});
-}
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication token required",
+      });
+    }
 
-const token = authHeader.split(" ")[1];
+    const token = authHeader.split(" ")[1];
 
-const decoded = jwt.verify(
-token,
-process.env.JWT_SECRET as string
-) as { userId: string; role: string };
+    if (!token || !process.env.JWT_SECRET) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    }
 
-req.user = {
-userId: decoded.userId,
-role: decoded.role,
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    ) as JwtPayload;
+
+    if (
+      !decoded.userId ||
+      !["ADMIN", "DISPATCHER", "DRIVER"].includes(decoded.role)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid token payload",
+      });
+    }
+
+    req.user = {
+      userId: decoded.userId,
+      role: decoded.role,
+    };
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token",
+    });
+  }
 };
-
-next();
-} catch (error) {
-return res.status(401).json({
-success: false,
-message: "Invalid or expired token",
-});
-}
-};
-
-export { AuthRequest };
-
