@@ -52,5 +52,53 @@ message: "Failed to retrieve users",
 }
 );
 
+// Admin route - Update a user's role
+router.patch(
+  "/:id/role",
+  authenticate,
+  authorize("ADMIN"),
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const  id  = req.params.id as string;
+      const { role } = req.body;
+
+      const allowedRoles = ["ADMIN", "DISPATCHER", "DRIVER"];
+
+      if (!allowedRoles.includes(role)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid role",
+        });
+      }
+
+      const user = await prisma.user.update({
+        where: { id },
+        data: { role },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          isActive: true,
+          isAvailable: true,
+        },
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "User role updated successfully",
+        user,
+      });
+    } catch (error) {
+      console.error("Update user role error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to update user role",
+      });
+    }
+  }
+);
+
 
 export default router;

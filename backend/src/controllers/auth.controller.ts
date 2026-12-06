@@ -4,61 +4,72 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 
 export const register = async (req: Request, res: Response) => {
-try {
-const { email, password, name } = req.body;
+  try {
+    const { email, password, name } = req.body;
 
-// Validate required fields
-if (!email || !password || !name) {
-return res.status(400).json({
-success: false,
-message: "All fields are required",
-});
-}
+    // Validate required fields
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      typeof name !== "string" ||
+      !name.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid name, email and password (minimum 8 characters) are required",
+      });
+    }
 
-// Check if user already exists
-const existingUser = await prisma.user.findUnique({
-where: { email },
-});
+    // Check if user already exists
+    const normalizedEmail = email.trim().toLowerCase();
 
-if (existingUser) {
-return res.status(409).json({
-success: false,
-message: "User already exists",
-});
-}
+    const existingUser = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
 
-// Hash password
-const hashedPassword = await bcrypt.hash(password, 12);
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
 
-// Create user
-const user = await prisma.user.create({
-data: {
-email,
-password: hashedPassword,
-name,
-},
-select: {
-id: true,
-email: true,
-name: true,
-role: true,
-createdAt: true,
-},
-});
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 12);
 
-return res.status(201).json({
-success: true,
-message: "User registered successfully",
-user,
-});
-} catch (error) {
-console.error("Registration error:", error);
+    // Public registration always creates a DISPATCHER.
+    // ADMIN and DRIVER roles must be assigned through authorized workflows.
+    const user = await prisma.user.create({
+      data: {
+        email: normalizedEmail,
+        password: hashedPassword,
+        name: name.trim(),
+        role: "DISPATCHER",
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        createdAt: true,
+      },
+    });
 
-return res.status(500).json({
-success: false,
-message: "Internal server error",
-});
-}
+    return res.status(201).json({
+      success: true,
+      message: "User registered successfully",
+      user,
+    });
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
 };
 
 export const login = async (req: Request, res: Response) => {
