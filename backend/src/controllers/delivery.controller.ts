@@ -258,3 +258,154 @@ export const getMyAssignedDeliveries = async (
     });
   }
 };
+
+// Allow a driver to update the status of their own assigned delivery
+
+export const updateMyDeliveryStatus = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const driverUserId = req.user!.userId;
+    const id = req.params.id;
+    const { status } = req.body;
+
+    if (typeof id !== "string" || !id.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid delivery ID",
+      });
+    }
+
+    const allowedStatuses = [
+      "PICKED_UP",
+      "IN_TRANSIT",
+      "DELIVERED",
+    ] as const;
+
+    if (
+      typeof status !== "string" ||
+      !allowedStatuses.includes(status as (typeof allowedStatuses)[number])
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid driver delivery status",
+      });
+    }
+
+    const nextStatus = status as (typeof allowedStatuses)[number];
+
+    const result = await prisma.$transaction(async (tx) => {
+      const delivery = await tx.delivery.findUnique({
+        where: { id: id.trim() },
+      });
+
+      if (!delivery) {
+        return {
+          httpStatus: 404,
+          body: {
+            success: false,
+            message: "Delivery not found",
+          },
+        };
+      }
+
+      // Verify that this delivery belongs to the logged-in driver
+      if (delivery.assignedDriverId !== driverUserId) {
+        return {
+          httpStatus: 403,
+          body: {
+            success: false,
+            message: "You are not assigned to this delivery",
+          },
+        };
+      }
+
+      const validNextStatuses: Record<string, string> = {
+        ASSIGNED: "PICKED_UP",
+        PICKED_UP: "IN_TRANSIT",
+        IN_TRANSIT: "DELIVERED",
+      };
+
+      if (validNextStatuses[delivery.status] !== nextStatus) {
+        return {
+          httpStatus: 400,
+          body: {
+            success: false,
+            message: `Cannot change delivery from ${delivery.status} to ${status}`,
+          },
+        };
+      }
+
+      // Update only if the delivery still has its previous status
+      const updatedCount = await tx.delivery.updateMany({
+        where: {
+          id: delivery.id,
+          assignedDriverId: driverUserId,
+          status: delivery.status,
+        },
+        data: {
+          status: nextStatus,
+        },
+      });
+
+      if (updatedCount.count !== 1) {
+        return {
+          httpStatus: 409,
+          body: {
+            success: false,
+            message: "Delivery status changed. Please try again",
+          },
+        };
+      }
+
+      // Release the driver after successful delivery
+      if (nextStatus === "DELIVERED") {
+        const otherActiveDelivery = await tx.delivery.findFirst({
+          where: {
+            assignedDriverId: driverUserId,
+            id: { not: delivery.id },
+            status: {
+              in: ["ASSIGNED", "PICKED_UP", "IN_TRANSIT"],
+            },
+          },
+        });
+
+        if (!otherActiveDelivery) {
+          await tx.user.updateMany({
+            where: {
+              id: driverUserId,
+              role: "DRIVER",
+              isActive: true,
+            },
+            data: {
+              isAvailable: true,
+            },
+          });
+        }
+      }
+
+      const updatedDelivery = await tx.delivery.findUnique({
+        where: { id: delivery.id },
+      });
+
+      return {
+        httpStatus: 200,
+        body: {
+          success: true,
+          message: "Delivery status updated successfully",
+          delivery: updatedDelivery,
+        },
+      };
+    });
+
+    return res.status(result.httpStatus).json(result.body);
+  } catch (error) {
+    console.error("Driver delivery status update error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update delivery status",
+    });
+  }
+};

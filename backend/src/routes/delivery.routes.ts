@@ -7,6 +7,7 @@ import {
   getAllDeliveries,
   updateDeliveryStatus,
   getMyAssignedDeliveries,
+  updateMyDeliveryStatus,
 } from "../controllers/delivery.controller.js";
 
 const router = Router();
@@ -31,6 +32,14 @@ router.get(
   authenticate,
   authorize("DRIVER"),
   getMyAssignedDeliveries
+);
+
+// Allow drivers to update their own delivery status
+router.patch(
+  "/:id/my-status",
+  authenticate,
+  authorize("DRIVER"),
+  updateMyDeliveryStatus
 );
 
 // Update delivery status (Admin and Dispatcher only)
