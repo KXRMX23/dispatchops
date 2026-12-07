@@ -8,11 +8,41 @@ import {
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function ProtectedRoute({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const token = localStorage.getItem("dispatchops_token");
 
   if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function AdminRoute({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const token = localStorage.getItem("dispatchops_token");
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  try {
+    const storedUser = localStorage.getItem("dispatchops_user");
+    const user = storedUser ? JSON.parse(storedUser) : null;
+
+    if (user?.role !== "ADMIN") {
+      return <Navigate to="/dashboard" replace />;
+    }
+  } catch {
     return <Navigate to="/login" replace />;
   }
 
@@ -33,6 +63,15 @@ function App() {
             <ProtectedRoute>
               <Dashboard />
             </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
           }
         />
 

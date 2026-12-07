@@ -23,7 +23,9 @@ function Login() {
       const token = response.token ?? response.accessToken;
 
       if (!token) {
-        throw new Error("Login response did not contain an authentication token.");
+        throw new Error(
+          "Login response did not contain an authentication token."
+        );
       }
 
       localStorage.setItem("dispatchops_token", token);
@@ -34,18 +36,27 @@ function Login() {
         throw new Error("Unable to retrieve user details.");
       }
 
+      const user = userResponse.user;
+
       localStorage.setItem(
         "dispatchops_user",
-        JSON.stringify(userResponse.user)
+        JSON.stringify(user)
       );
 
-      navigate("/dashboard");
+      // Redirect based on the authenticated user's role.
+      if (user.role === "ADMIN") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     } catch (err: unknown) {
       localStorage.removeItem("dispatchops_token");
       localStorage.removeItem("dispatchops_user");
 
       const message =
-        err instanceof Error ? err.message : "Login failed. Please try again.";
+        err instanceof Error
+          ? err.message
+          : "Login failed. Please try again.";
 
       setError(message);
     } finally {
@@ -73,23 +84,23 @@ function Login() {
 
         <label htmlFor="password">Password</label>
 
-<div className="password-container">
-  <input
-    id="password"
-    type={showPassword ? "text" : "password"}
-    value={password}
-    onChange={(e) => setPassword(e.target.value)}
-    placeholder="Enter your password"
-    required
-  />
+        <div className="password-container">
+          <input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            required
+          />
 
-  <button
-    type="button"
-    onClick={() => setShowPassword(!showPassword)}
-  >
-    {showPassword ? "Hide" : "Show"}
-  </button>
-</div>
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
 
         <button type="submit" disabled={loading}>
           {loading ? "Signing in..." : "Sign In"}
