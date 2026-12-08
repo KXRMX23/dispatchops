@@ -100,21 +100,33 @@ function Dashboard() {
       <p>Welcome, {user.name || "User"}!</p>
       <p>Your Role: {role}</p>
 
-      {role === "ADMIN" && (
-        <section>
-          <h2>Admin Dashboard</h2>
-          <p>
-            Manage users, drivers, deliveries and dispatch operations.
-          </p>
-        </section>
-      )}
+    {role === "ADMIN" && (
+  <section>
+    <h2>Admin Dashboard</h2>
+    <p>
+      Manage users, drivers, deliveries and dispatch operations.
+    </p>
 
-      {role === "DISPATCHER" && (
-        <section>
-          <h2>Dispatcher Dashboard</h2>
-          <p>Manage deliveries and assign drivers.</p>
-        </section>
-      )}
+    <button onClick={() => navigate("/dispatcher")}>
+      Go to Dispatcher Dashboard
+    </button>
+
+    <button onClick={() => navigate("/admin")}>
+      Go to Admin Management
+    </button>
+  </section>
+)}  
+
+    {role === "DISPATCHER" && (
+  <section>
+    <h2>Dispatcher Dashboard</h2>
+    <p>Manage deliveries and assign drivers.</p>
+
+    <button onClick={() => navigate("/dispatcher")}>
+      Go to Dispatcher Dashboard
+    </button>
+  </section>
+)}  
 
       {role === "DRIVER" && (
         <section>

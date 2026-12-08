@@ -67,9 +67,9 @@ function DispatcherRoute({
     const storedUser = localStorage.getItem("dispatchops_user");
     const user = storedUser ? JSON.parse(storedUser) : null;
 
-    if (user?.role !== "DISPATCHER") {
-      return <Navigate to="/dashboard" replace />;
-    }
+  if (!["ADMIN", "DISPATCHER"].includes(user?.role)) {
+  return <Navigate to="/dashboard" replace />;
+}  
   } catch {
     return <Navigate to="/login" replace />;
   }

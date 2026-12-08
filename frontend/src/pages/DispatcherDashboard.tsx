@@ -189,6 +189,14 @@ function DispatcherDashboard() {
         <p>Dispatcher Control Panel</p>
         <p>Welcome, {user.name || "Dispatcher"}!</p>
 
+        <button onClick={() => navigate("/deliveries")}>
+  Manage Deliveries
+</button>
+
+<button onClick={() => navigate("/drivers")}>
+  Manage Drivers
+</button>
+
         <button onClick={fetchDashboardData} disabled={loading}>
           {loading ? "Refreshing..." : "Refresh Dashboard"}
         </button>

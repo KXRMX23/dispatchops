@@ -140,6 +140,49 @@ function AdminDashboard() {
               cursor: loading ? "not-allowed" : "pointer",
             }}
           >
+
+          <button
+  onClick={() => navigate("/deliveries")}
+  style={{
+    background: "#2563eb",
+    color: "#ffffff",
+    border: "none",
+    padding: "11px 20px",
+    borderRadius: "8px",
+    cursor: "pointer",
+  }}
+>
+  Manage Deliveries
+</button>
+
+<button
+  onClick={() => navigate("/dispatcher")}
+  style={{
+    background: "#0891b2",
+    color: "#ffffff",
+    border: "none",
+    padding: "11px 20px",
+    borderRadius: "8px",
+    cursor: "pointer",
+  }}
+>
+  Dispatcher Dashboard
+</button>
+
+<button
+  onClick={() => navigate("/drivers")}
+  style={{
+    background: "#7c3aed",
+    color: "#ffffff",
+    border: "none",
+    padding: "11px 20px",
+    borderRadius: "8px",
+    cursor: "pointer",
+  }}
+>
+  Manage Drivers
+</button>
+
             {loading ? "Loading..." : "Refresh Users"}
           </button>
 
