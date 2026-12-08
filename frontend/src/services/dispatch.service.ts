@@ -54,20 +54,31 @@ export interface ActiveDispatchesResponse {
   deliveries: ActiveDispatch[];
 }
 
-export interface DispatchResponse {
+export type DispatchResponse = {
   success: boolean;
   message: string;
-  delivery: ActiveDispatch;
-}
+  delivery: Omit<ActiveDispatch, "assignedDriver"> & {
+    assignedDriver: {
+      id: string;
+      name: string;
+      email: string;
+      role: "DRIVER";
+    };
+  };
+};
 
 // Fetch pending deliveries
 export const getPendingDeliveries = async (): Promise<PendingDeliveriesResponse> => {
   const response = await api.get("/deliveries");
+
+  const pendingDeliveries = response.data.deliveries.filter(
+    (delivery: PendingDelivery) => delivery.status === "PENDING"
+  );
+
   return {
-    ...response.data,
-    deliveries: response.data.deliveries.filter(
-      (delivery: PendingDelivery) => delivery.status === "PENDING"
-    ),
+    success: response.data.success,
+    count: pendingDeliveries.length,
+    deliveries: pendingDeliveries,
   };
 };
 
