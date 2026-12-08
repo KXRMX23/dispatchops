@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import DispatcherDashboard from "./pages/DispatcherDashboard";
 import Drivers from "./pages/Drivers";
+import Deliveries from "./pages/Deliveries";
 
 function ProtectedRoute({
   children,
@@ -76,6 +77,31 @@ function DispatcherRoute({
   return <>{children}</>;
 }
 
+function AdminDispatcherRoute({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const token = localStorage.getItem("dispatchops_token");
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  try {
+    const storedUser = localStorage.getItem("dispatchops_user");
+    const user = storedUser ? JSON.parse(storedUser) : null;
+
+    if (!["ADMIN", "DISPATCHER"].includes(user?.role)) {
+      return <Navigate to="/dashboard" replace />;
+    }
+  } catch {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -117,6 +143,15 @@ function App() {
             <ProtectedRoute>
               <Drivers />
             </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/deliveries"
+          element={
+            <AdminDispatcherRoute>
+              <Deliveries />
+            </AdminDispatcherRoute>
           }
         />
 
