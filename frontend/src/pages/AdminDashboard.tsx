@@ -128,78 +128,77 @@ function AdminDashboard() {
         </div>
 
         <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-          <button
-            onClick={() => void loadUsers()}
-            disabled={loading}
-            style={{
-              background: "#111827",
-              color: "#ffffff",
-              border: "none",
-              padding: "11px 20px",
-              borderRadius: "8px",
-              cursor: loading ? "not-allowed" : "pointer",
-            }}
-          >
+  <button
+    onClick={() => void loadUsers()}
+    disabled={loading}
+    style={{
+      background: "#111827",
+      color: "#ffffff",
+      border: "none",
+      padding: "11px 20px",
+      borderRadius: "8px",
+      cursor: loading ? "not-allowed" : "pointer",
+    }}
+  >
+    {loading ? "Loading..." : "Refresh Users"}
+  </button>
 
-          <button
-  onClick={() => navigate("/deliveries")}
-  style={{
-    background: "#2563eb",
-    color: "#ffffff",
-    border: "none",
-    padding: "11px 20px",
-    borderRadius: "8px",
-    cursor: "pointer",
-  }}
->
-  Manage Deliveries
-</button>
+  <button
+    onClick={() => navigate("/deliveries")}
+    style={{
+      background: "#2563eb",
+      color: "#ffffff",
+      border: "none",
+      padding: "11px 20px",
+      borderRadius: "8px",
+      cursor: "pointer",
+    }}
+  >
+    Manage Deliveries
+  </button>
 
-<button
-  onClick={() => navigate("/dispatcher")}
-  style={{
-    background: "#0891b2",
-    color: "#ffffff",
-    border: "none",
-    padding: "11px 20px",
-    borderRadius: "8px",
-    cursor: "pointer",
-  }}
->
-  Dispatcher Dashboard
-</button>
+  <button
+    onClick={() => navigate("/dispatcher")}
+    style={{
+      background: "#0891b2",
+      color: "#ffffff",
+      border: "none",
+      padding: "11px 20px",
+      borderRadius: "8px",
+      cursor: "pointer",
+    }}
+  >
+    Dispatcher Dashboard
+  </button>
 
-<button
-  onClick={() => navigate("/drivers")}
-  style={{
-    background: "#7c3aed",
-    color: "#ffffff",
-    border: "none",
-    padding: "11px 20px",
-    borderRadius: "8px",
-    cursor: "pointer",
-  }}
->
-  Manage Drivers
-</button>
+  <button
+    onClick={() => navigate("/drivers")}
+    style={{
+      background: "#7c3aed",
+      color: "#ffffff",
+      border: "none",
+      padding: "11px 20px",
+      borderRadius: "8px",
+      cursor: "pointer",
+    }}
+  >
+    Manage Drivers
+  </button>
 
-            {loading ? "Loading..." : "Refresh Users"}
-          </button>
-
-          <button
-            onClick={handleLogout}
-            style={{
-              background: "#dc2626",
-              color: "#ffffff",
-              border: "none",
-              padding: "11px 20px",
-              borderRadius: "8px",
-              cursor: "pointer",
-            }}
-          >
-            Logout
-          </button>
-        </div>
+  <button
+    onClick={handleLogout}
+    style={{
+      background: "#dc2626",
+      color: "#ffffff",
+      border: "none",
+      padding: "11px 20px",
+      borderRadius: "8px",
+      cursor: "pointer",
+    }}
+  >
+    Logout
+  </button>
+</div>
       </header>
 
       {error && (
